@@ -32,7 +32,8 @@ for (const loc of places) {
         for (const lowEnergy of [false, true]) {
           const profile = { routine, activity, goals, taraweeh: 'masjid', workStart: routine === 'shift' ? 14 * 60 : routine === 'student' ? 510 : 540, workEnd: routine === 'shift' ? 22 * 60 : routine === 'student' ? 930 : 1020 };
           for (const [phase, ramDay] of [['settle', 2], ['steady', 15], ['last', 25]]) {
-          const plan = buildPlan({ times: t, nextFajr: t2.fajr, profile, lowEnergy, ramadan: true, phase, ramDay });
+          for (const cooks of [false, true]) {
+          const plan = buildPlan({ times: t, nextFajr: t2.fajr, profile: { ...profile, cooks }, lowEnergy, ramadan: true, phase, ramDay });
           const ids = plan.blocks.map((b) => b.id);
           ok(new Set(ids).size === ids.length, `${loc.name} unique ids`);
           ok(ids.includes('qiyam') === (phase === 'last' || (goals.includes('worship') && !goals.includes('sleep'))), `${loc.name}/${goals} night prayer only for worship without sleep`);
@@ -43,7 +44,10 @@ for (const loc of places) {
           ok(!(mv.start < t.maghrib + 25 && mv.end > t.maghrib), `${loc.name}/${routine} move not over iftar`);
           const nonWork = plan.blocks.filter((b) => b.kind !== 'work');
           for (let i = 1; i < nonWork.length; i++) ok(nonWork[i].start >= nonWork[i - 1].end - 0, `${loc.name}/${routine}/${activity}/${goals}/${lowEnergy}: ${nonWork[i - 1].id}(${f(nonWork[i - 1].start)}-${f(nonWork[i - 1].end)}) overlaps ${nonWork[i].id}(${f(nonWork[i].start)})`);
+          ok(ids.includes('prep') === cooks, `${loc.name}/${routine} prep block only for cooks`);
+          if (cooks) { const pr = plan.blocks.find((b) => b.id === 'prep'); ok((pr.title.includes('tomorrow') || pr.end <= t.maghrib) && pr.end - pr.start >= 15, `${loc.name}/${routine} prep fits before Maghrib (${pr.end - pr.start} min)`); }
           if (phase === 'last') ok(ids.includes('nap'), `${loc.name}/${routine}/${activity}/${goals} last ten has a nap`);
+          }
           }
         }
       }

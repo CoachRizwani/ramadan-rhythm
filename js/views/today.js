@@ -50,7 +50,7 @@ function strip(c) {
   const { blocks } = c.plan;
   const W = 960;
   const H = 112;
-  const heights = { sleep: 14, rest: 24, idle: 30, work: 40, quran: 60, worship: 60, move: 76, meal: 94, prayer: 108 };
+  const heights = { sleep: 14, rest: 24, idle: 30, work: 40, home: 52, quran: 60, worship: 60, move: 76, meal: 94, prayer: 108 };
   const kindAt = (m) => {
     let found = null;
     for (const b of blocks) {

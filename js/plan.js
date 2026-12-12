@@ -11,6 +11,7 @@ export const DEFAULT_PROFILE = {
   activity: 'light',     // light | active | training
   goals: [],             // up to two of: worship | sleep | strength
   water: null,           // glasses a night; null picks 8, or 10 for people who train
+  cooks: false,          // prepares iftar for the household
   taraweeh: 'masjid',    // masjid | home | none
 };
 
@@ -126,6 +127,23 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   add({ id: 'dinner', kind: 'meal', start: dinnerStart, end: dinnerEnd, check: false, ref: 'thirds',
     title: 'Main meal', note: `Make protein the star: ${bigEater ? 'two palms' : 'a palm or two'} of chicken, fish, meat, eggs or lentils. Fill half the plate with vegetables, then add a fist of slow carbs. Eat slowly and stop before you are stuffed.` });
 
+  // ---- Iftar prep, for the person who cooks ----
+  // Planned first so that movement and Quran are fitted around it, not on top of it.
+  let prepStart = null;
+  const atWorkAtIftar = hasWork && ws < t.maghrib && we > t.maghrib - 25;
+  if (p.cooks && !atWorkAtIftar) {
+    const prepEnd = t.maghrib - 5;
+    prepStart = round5(t.maghrib - 60);
+    const homeBy = hasWork ? we + 15 : -Infinity;
+    const late = homeBy > prepEnd - 30;                 // home with under half an hour to spare
+    if (late) prepStart = Math.max(hasWork ? we : prepStart, prepEnd - 20);
+    else prepStart = Math.max(prepStart, homeBy);
+    add({ id: 'prep', kind: 'home', start: prepStart, end: prepEnd, check: false,
+      title: late ? 'Iftar prep, kept quick' : 'Iftar prep',
+      note: late ? 'You are home late today. Cook ahead on a free evening so tonight is reheating, not cooking.'
+        : 'Cook once, eat twice: make extra protein now and tomorrow’s suhoor is already done.' });
+  }
+
   // ---- Isha and Taraweeh ----
   const taraweehLen = ramadan ? TARAWEEH_MINUTES[p.taraweeh] ?? 75 : 0;
   add({ id: 'isha', kind: 'prayer', start: t.isha, end: t.isha + 15, check: true, title: 'Isha', note: '' });
@@ -136,15 +154,27 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
     nightEnd = t.isha + 15 + taraweehLen;
   }
 
+  // At work through Maghrib: cook tonight for tomorrow, after everything else is done.
+  if (p.cooks && atWorkAtIftar) {
+    const start = round5(Math.max(nightEnd, we + 15) + 5);
+    add({ id: 'prep', kind: 'home', start, end: start + 25, check: false, title: 'Prep tomorrow’s iftar',
+      note: 'You are at work at Maghrib. Cook and pack tonight so tomorrow’s iftar is ready when you are.' });
+    nightEnd = start + 25;
+  }
+
   // ---- Movement ----
   const moveLen = level === 'training' ? 45 : level === 'active' ? 30 : 20;
   const freeFrom = Math.max(hasWork ? we + 30 : 0, t.asr + 20);
-  const preEnd = t.maghrib - 15;
+  const preEnd = prepStart !== null ? prepStart - 10 : t.maghrib - 15;   // before cooking, or just before iftar
   const preStart = round5(preEnd - moveLen);
   const afterMeal = dinnerEnd + 10;
   let move;
-  if (preStart >= freeFrom) {
-    move = { start: preStart, end: preStart + moveLen, slot: 'pre' };
+  const beforeShift = round5(Math.max(t.dhuhr + 20, hasWork ? ws - 45 - moveLen : 0));
+  if (atWorkAtIftar && beforeShift + moveLen <= ws - 20) {
+    // At work through Maghrib: move before the shift, so the night is not overloaded.
+    move = { start: beforeShift, end: beforeShift + moveLen, slot: 'beforeShift' };
+  } else if (preStart >= freeFrom) {
+    move = { start: preStart, end: preStart + moveLen, slot: prepStart !== null ? 'beforePrep' : 'pre' };
   } else if (level === 'light' && afterMeal + 15 <= t.isha - 5) {
     move = { start: afterMeal, end: afterMeal + 15, slot: 'meal' };
   } else if (lowEnergy && hasWork) {
@@ -162,6 +192,8 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
     pre: level === 'training'
       ? 'Keep the weight, cut the sets. You finish right before iftar, so you refuel within minutes.'
       : 'Easy enough that you could hold a conversation. You finish right before iftar.',
+    beforePrep: 'Done before you start cooking, so the evening is clear.',
+    beforeShift: 'Before your shift, because you are at work at Maghrib. Keep it easy: iftar is still hours away.',
     meal: 'A short walk after eating helps digestion and wakes you up for Isha.',
     lunch: 'A short walk after Dhuhr. Nothing is planned after Taraweeh tonight, so you can get to bed.',
     late: level === 'training'
@@ -183,8 +215,9 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   if (awakeAfterFajr || wantsWorship) {
     candidates.push({ start: fajrDone, note: 'The quietest minutes of the day. Even one page.' });
   }
-  const beforeMove = (move.slot === 'pre' ? move.start : t.maghrib) - quranLen - 10;
-  if (beforeMove >= freeFrom) candidates.push({ start: round5(beforeMove), note: 'The last stretch before Maghrib. Let this carry you to iftar.' });
+  const eveningStarts = Math.min(move.slot === 'pre' || move.slot === 'beforePrep' ? move.start : Infinity, prepStart !== null ? prepStart : Infinity, t.maghrib);
+  const beforeMove = eveningStarts - quranLen - 10;
+  if (beforeMove >= freeFrom) candidates.push({ start: Math.floor(beforeMove / 5) * 5, note: 'The last stretch before Maghrib. Let this carry you to iftar.' });
   const late = { start: nightEnd + (move.slot === 'late' ? moveLen + 15 : 5), note: 'A few pages before bed, while Taraweeh is still fresh.' };
   const lunch = hasWork ? { start: move.slot === 'lunch' ? move.end + 5 : t.dhuhr + 15, note: 'Lunch break has no lunch in it. Use some of it here.' } : null;
   // When sleep is a priority, the late-night slot is the last resort.

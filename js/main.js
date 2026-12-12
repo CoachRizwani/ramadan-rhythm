@@ -265,6 +265,7 @@ const actions = {
     S.profile.routine = id;
     if (ROUTINE_HOURS[id]) [S.profile.workStart, S.profile.workEnd] = ROUTINE_HOURS[id];
   },
+  cooks() { S.profile.cooks = !S.profile.cooks; },
   activity(id) { S.profile.activity = id; },
   goal(id) {
     if (!Array.isArray(S.profile.goals)) S.profile.goals = [];

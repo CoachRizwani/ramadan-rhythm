@@ -32,6 +32,8 @@ export function renderSetup(c, first) {
       <label>Starts<input type="time" data-field="workStart" value="${toTimeInput(p.workStart)}"></label>
       <label>Ends<input type="time" data-field="workEnd" value="${toTimeInput(p.workEnd)}"></label>
     </div>` : ''}
+    <p class="field-label">At home</p>
+    ${chips('cooks', [{ id: 'yes', label: 'I prepare iftar', hint: 'Adds prep time before Maghrib and plans the rest around it' }], p.cooks ? 'yes' : null, { hint: true })}
   </section>
   <section class="card">
     <h2 class="section-title">How active are you?</h2>

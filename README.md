@@ -14,7 +14,7 @@ Live app: https://coachrizwani.github.io/ramadan-rhythm/
 
 ## What it does
 
-1. **Four questions.** Where you are fasting, what your days look like, how active you are, and where you want extra help: more time for worship, better sleep, or keeping your strength.
+1. **Four questions.** Where you are fasting, what your days look like (including whether you are the one preparing iftar), how active you are, and where you want extra help: more time for worship, better sleep, or keeping your strength.
 2. **Today's rhythm.** A full day built from your Fajr and Maghrib times: suhoor, all five prayers, work, movement, iftar, Taraweeh, Quran, wind down and sleep. A countdown and a 24-hour strip show where you are in the fast.
 3. **Check off and check in.** Tick habits as you go, count your water, log your energy in ten seconds, and note what was on your plate at suhoor and iftar. Each check-in gives plain feedback, with no grades and no guilt.
 4. **Wrap up the day.** One tap closes the day with a short summary and one thing to carry into tomorrow. That one thing then shows at the top of the next day and on the block it relates to. Each day keeps its own log, and you can go back, edit and wrap up again.
