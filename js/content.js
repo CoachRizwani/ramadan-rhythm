@@ -64,7 +64,7 @@ export const PHASES = {
   last: { n: 3, name: 'Last ten nights', days: 'Day 21 on', line: 'The plan now protects the night: lighter movement, a nap, and time to pray before suhoor.' },
 };
 
-export const COACH = { name: 'Coach Rizwani', credentials: 'ISSA-certified trainer and nutritionist' };
+export const COACH = { name: 'Coach Rizwani', credentials: 'ISSA Certified Trainer and Nutritionist' };
 
 // ---- Coach's notes: one for each day of Ramadan ----
 export const COACH_NOTES = [
