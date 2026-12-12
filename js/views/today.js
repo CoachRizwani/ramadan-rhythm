@@ -28,18 +28,20 @@ function hero(c) {
   return `
   <header class="hero">
     <div class="hero-top">
-      <p class="wordmark">Ramadan<br>Rhythm</p>
+      <img class="logo" src="brand/logo-small.webp" alt="Ramadan Rhythm" width="440" height="238">
       <p class="hero-date"><strong>${esc(title)}</strong><span>${esc(dateLabel(c.planDate))}</span><span>${esc(c.loc.name)}</span></p>
     </div>
-    <p class="count-label">${label}</p>
-    <p class="count${c.isCurrent ? '' : ' count-static'}" ${c.isCurrent ? 'id="cd"' : ''}>${esc(big)}</p>
-    <p class="count-sub">${esc(sub)}</p>
-    ${strip(c)}
-    <dl class="stats">
-      <div><dt>Fast</dt><dd>${dur(c.plan.stats.fast)}</dd></div>
-      <div><dt>Sleep planned</dt><dd>${dur(c.plan.stats.sleep)}</dd></div>
-      <div><dt>Water</dt><dd>${c.log.water}<small> of ${c.plan.stats.water}</small></dd></div>
-    </dl>
+    <div class="panel">
+      <p class="count-label">${label}</p>
+      <p class="count${c.isCurrent ? '' : ' count-static'}" ${c.isCurrent ? 'id="cd"' : ''}>${esc(big)}</p>
+      <p class="count-sub">${esc(sub)}</p>
+      ${strip(c)}
+      <dl class="stats">
+        <div><dt>Fast</dt><dd>${dur(c.plan.stats.fast)}</dd></div>
+        <div><dt>Sleep planned</dt><dd>${dur(c.plan.stats.sleep)}</dd></div>
+        <div><dt>Water</dt><dd>${c.log.water}<small> of ${c.plan.stats.water}</small></dd></div>
+      </dl>
+    </div>
   </header>`;
 }
 
@@ -166,7 +168,7 @@ function timeline(c) {
     <li class="${cls}">
       <div class="row-time">${t.h}<small>${t.ap}</small></div>
       <div class="row-body">
-        <h3>${esc(b.title)}${b.optional ? ' <em>optional</em>' : ''}</h3>
+        <h3>${isNow ? '<span class="tag tag-small">Now</span>' : ''}${esc(b.title)}${b.optional ? ' <em>optional</em>' : ''}</h3>
         ${noteFor(b, c) ? `<p>${esc(noteFor(b, c))}</p>` : ''}
         ${b.ref ? `<button type="button" class="link" ${act('ref', b.id)} aria-expanded="${open}">${open ? 'Hide the reference' : 'Why this'}</button>` : ''}
         ${b.link ? `<button type="button" class="link" ${act('nav', b.link)}>Log energy</button>` : ''}

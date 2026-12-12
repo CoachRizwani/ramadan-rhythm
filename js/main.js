@@ -134,8 +134,6 @@ function render() {
   const scroll = window.scrollY;
 
   document.body.dataset.phase = ctx.phase;
-  const theme = document.querySelector('meta[name="theme-color"]');
-  if (theme) theme.setAttribute('content', ctx.phase === 'fast' ? '#FFB800' : '#2F45FF');
 
   root.innerHTML = `<main class="view view-${tab}">${view}</main>${first ? '' : tabBar(tab)}`;
 

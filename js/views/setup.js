@@ -9,7 +9,7 @@ export function renderSetup(c, first) {
   const p = { ...DEFAULT_PROFILE, ...c.S.profile };
   const head = first ? `
     <header class="hero hero-intro">
-      <p class="wordmark wordmark-big">Ramadan<br>Rhythm</p>
+      <img class="logo logo-big" src="brand/logo.webp" alt="Ramadan Rhythm" width="1100" height="595">
       <p class="intro">Plenty of apps track your worship. This one looks after the body that shows up for it: food, water, sleep and movement, planned around your prayer times.</p>
       ${refCard(REFS.amanah)}
     </header>

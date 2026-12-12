@@ -1,3 +1,5 @@
+![Ramadan Rhythm](brand/logo.webp)
+
 # Ramadan Rhythm
 
 A daily wellness planner for Ramadan. Plenty of apps track worship. This one looks after the body that shows up for it: food, water, sleep and movement, planned around your local prayer times.
