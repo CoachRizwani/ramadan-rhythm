@@ -60,6 +60,7 @@ function context() {
   }
 
   const times = prayerTimes(loc, planDate, cfg);
+  const todayTimes = mode === 'preview' ? prayerTimes(loc, today, cfg) : times;
   const nextFajr = prayerTimes(loc, addDays(planDate, 1), cfg).fajr;
   const plan = buildPlan({
     times, nextFajr, profile: S.profile,
@@ -74,7 +75,7 @@ function context() {
   const targetMin = phase === 'fast' ? times.maghrib : nowMin < times.fajr ? times.fajr : nextFajr + 1440;
 
   return {
-    S, ui, loc, today, todayKey, ram, mode, ramDay, planDate, times, plan, nowMin, phase,
+    S, ui, loc, today, todayKey, ram, mode, ramDay, planDate, times, todayTimes, plan, nowMin, phase,
     target: { min: targetMin, sec: targetMin * 60 - nowSec },
     log: S.logs[todayKey] || store.emptyLog(),
     pos: position(plan.blocks, nowMin),

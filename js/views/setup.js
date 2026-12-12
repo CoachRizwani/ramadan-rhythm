@@ -1,6 +1,6 @@
 // Setup: the first-run questions, and the same form later as settings.
 
-import { esc, act, chips, toTimeInput, refCard, fmt } from '../ui.js';
+import { esc, act, chips, toTimeInput, refCard, fmt, dateLabel } from '../ui.js';
 import { METHODS, PRAYERS, defaultMethod, defaultMadhab } from '../prayer.js';
 import { ROUTINES, ACTIVITIES, GOALS, TARAWEEH, REFS, HEALTH_SOURCES, SAFETY_NOTE } from '../content.js';
 import { DEFAULT_PROFILE } from '../plan.js';
@@ -49,7 +49,8 @@ function location(c) {
   <section class="card">
     <h2 class="section-title">Where are you fasting?</h2>
     <p class="current-loc"><strong>${esc(loc.name)}</strong>${loc.country ? `<span>${esc(loc.country)}</span>` : ''}
-      <span>Fajr ${fmt(c.times.fajr)}, Maghrib ${fmt(c.times.maghrib)}</span></p>
+      <span>Today: Fajr ${fmt(c.todayTimes.fajr)}, Maghrib ${fmt(c.todayTimes.maghrib)}</span>
+      ${c.mode === 'preview' ? `<span>Ramadan day ${c.ramDay} (${esc(dateLabel(c.planDate, { day: 'numeric', month: 'long' }))}): Fajr ${fmt(c.times.fajr)}, Maghrib ${fmt(c.times.maghrib)}</span>` : ''}</p>
     <label class="field-label" for="city">Search for a city</label>
     <input id="city" type="search" data-field="city" autocomplete="off" placeholder="Toronto, London, Karachi" value="${esc(c.ui.cityQuery)}">
     <ul class="results" id="city-results">${results}</ul>
