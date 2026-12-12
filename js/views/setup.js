@@ -2,7 +2,7 @@
 
 import { esc, act, chips, toTimeInput, refCard, fmt, dateLabel } from '../ui.js';
 import { METHODS, PRAYERS, defaultMethod, defaultMadhab } from '../prayer.js';
-import { ROUTINES, ACTIVITIES, GOALS, TARAWEEH, REFS, HEALTH_SOURCES, SAFETY_NOTE } from '../content.js';
+import { ROUTINES, ACTIVITIES, GOALS, TARAWEEH, WATER_TARGETS, REFS, HEALTH_SOURCES, SAFETY_NOTE } from '../content.js';
 import { DEFAULT_PROFILE } from '../plan.js';
 
 export function renderSetup(c, first) {
@@ -33,11 +33,18 @@ export function renderSetup(c, first) {
     ${chips('activity', ACTIVITIES, p.activity, { hint: true })}
   </section>
   <section class="card">
-    <h2 class="section-title">What matters most this Ramadan?</h2>
-    ${chips('goal', GOALS, p.goal)}
+    <h2 class="section-title">Where do you want extra help?</h2>
+    <p class="quiet">Steady energy is built into every plan. Pick up to two more, or none.</p>
+    ${chips('goal', GOALS, Array.isArray(p.goals) ? p.goals : [], { hint: true })}
     <p class="field-label">Taraweeh</p>
     ${chips('taraweeh', TARAWEEH, p.taraweeh)}
   </section>
+  ${first ? '' : `
+  <section class="card">
+    <h2 class="section-title">Water target</h2>
+    <p class="quiet">One glass is 250 ml, about a cup. Eight is a good default. Start at six if that feels like a lot, and go to ten if you train or sweat at work.</p>
+    ${chips('watertarget', WATER_TARGETS, String(c.plan.stats.water))}
+  </section>`}
   ${first ? `<div class="cta"><button type="button" class="btn btn-big" ${act('finish')}>Build my day</button></div>` : advanced(c) + about(c)}`;
 }
 
@@ -49,7 +56,7 @@ function location(c) {
   <section class="card">
     <h2 class="section-title">Where are you fasting?</h2>
     <p class="current-loc"><strong>${esc(loc.name)}</strong>${loc.country ? `<span>${esc(loc.country)}</span>` : ''}
-      <span>Today: Fajr ${fmt(c.todayTimes.fajr)}, Maghrib ${fmt(c.todayTimes.maghrib)}</span>
+      <span>Today: Fajr ${fmt(c.realTimes.fajr)}, Maghrib ${fmt(c.realTimes.maghrib)}</span>
       ${c.mode === 'preview' ? `<span>Ramadan day ${c.ramDay} (${esc(dateLabel(c.planDate, { day: 'numeric', month: 'long' }))}): Fajr ${fmt(c.times.fajr)}, Maghrib ${fmt(c.times.maghrib)}</span>` : ''}</p>
     <label class="field-label" for="city">Search for a city</label>
     <input id="city" type="search" data-field="city" autocomplete="off" placeholder="Toronto, London, Karachi" value="${esc(c.ui.cityQuery)}">

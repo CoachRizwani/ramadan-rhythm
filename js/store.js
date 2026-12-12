@@ -5,6 +5,7 @@ const KEY = 'ramadan-rhythm.v1';
 
 export function emptyState() {
   return {
+    schema: 2,               // 2: preview days keep their own logs
     ready: false,            // has setup been completed
     location: null,          // { name, country, lat, lng, tz }
     profile: {},             // see DEFAULT_PROFILE in plan.js
@@ -20,7 +21,7 @@ let memory = null;
 export function load() {
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) return { ...emptyState(), ...JSON.parse(raw) };
+    if (raw) return { ...emptyState(), schema: 1, ...JSON.parse(raw) };
   } catch { /* storage unavailable: fall through */ }
   return memory ? JSON.parse(memory) : emptyState();
 }
@@ -37,7 +38,7 @@ export function clear() {
 }
 
 export function emptyLog() {
-  return { done: {}, water: 0, energy: [], suhoor: null, iftar: null, reflect: null };
+  return { done: {}, water: 0, energy: [], suhoor: null, iftar: null, reflect: null, closed: false, edited: false };
 }
 
 export function logFor(state, dateKey) {

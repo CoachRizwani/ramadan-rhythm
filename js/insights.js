@@ -1,7 +1,7 @@
 // Turns the daily logs into the week view: which habits were kept, how energy moved,
 // and what seems to help this particular person.
 
-import { addDays, keyOf, parseKey } from './prayer.js';
+import { addDays, keyOf } from './prayer.js';
 import { emptyLog } from './store.js';
 import { HELPERS } from './content.js';
 
@@ -25,23 +25,23 @@ export function habitsDone(log, waterTarget = 8) {
   };
 }
 
-export function lastDays(state, todayKey, n = 7) {
-  const today = parseKey(todayKey);
+// Logs are stored under a date key. Preview days carry a prefix so they never mix with real days.
+export function lastDays(state, day, n = 7, prefix = '', waterTarget = 8) {
   const out = [];
   for (let i = n - 1; i >= 0; i--) {
-    const key = keyOf(addDays(today, -i));
+    const key = prefix + keyOf(addDays(day, -i));
     const log = state.logs[key] || null;
-    out.push({ key, log, energy: dayEnergy(log), habits: habitsDone(log) });
+    out.push({ key, date: addDays(day, -i), log, energy: dayEnergy(log), habits: habitsDone(log, waterTarget) });
   }
   return out;
 }
 
-// Was energy low yesterday, or already low today? Used to soften today's plan.
-export function isLowEnergy(state, todayKey) {
-  const today = dayEnergy(state.logs[todayKey]);
-  if (today !== null) return today <= 2;
-  const y = dayEnergy(state.logs[keyOf(addDays(parseKey(todayKey), -1))]);
-  return y !== null && y <= 2;
+// Was energy low the day before, or already low on this day? Used to soften the plan.
+export function isLowEnergy(state, day, prefix = '') {
+  const here = dayEnergy(state.logs[prefix + keyOf(day)]);
+  if (here !== null) return here <= 2;
+  const before = dayEnergy(state.logs[prefix + keyOf(addDays(day, -1))]);
+  return before !== null && before <= 2;
 }
 
 function compare(days, test, yes, no) {
@@ -56,8 +56,8 @@ function compare(days, test, yes, no) {
   };
 }
 
-export function insights(state, todayKey) {
-  const days = lastDays(state, todayKey, 14).filter((d) => d.log);
+export function insights(state, day, prefix = '', waterTarget = 8) {
+  const days = lastDays(state, day, 14, prefix, waterTarget).filter((d) => d.log);
   const out = [];
   const tests = [
     [(d) => d.log.suhoor && d.log.suhoor.tags.includes('protein'), 'Protein at suhoor is working for you.', 'Protein at suhoor has not lifted your energy yet.'],
@@ -81,8 +81,7 @@ export function insights(state, todayKey) {
 }
 
 // A believable week of logs so the week view can be explored straight away.
-export function sampleLogs(todayKey) {
-  const today = parseKey(todayKey);
+export function sampleLogs(today, prefix = '') {
   const week = [
     { e: [2, 2], protein: false, water: 4, sleep: false, move: false, quran: true, helped: ['people'] },
     { e: [3, 2], protein: false, water: 5, sleep: false, move: true, quran: true, helped: ['move'] },
@@ -93,9 +92,10 @@ export function sampleLogs(todayKey) {
   ];
   const logs = {};
   week.forEach((w, i) => {
-    const key = keyOf(addDays(today, -(week.length - i)));
+    const key = prefix + keyOf(addDays(today, -(week.length - i)));
     const log = emptyLog();
     log.sample = true;
+    log.closed = true;
     log.water = w.water;
     log.energy = [{ at: 'Asr', level: w.e[0], tags: [] }, { at: 'Before iftar', level: w.e[1], tags: [] }];
     log.suhoor = { tags: w.protein ? ['protein', 'slowcarb', 'water'] : ['sugary', 'water'] };

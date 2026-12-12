@@ -49,6 +49,7 @@ export const HEALTH_SOURCES = [
   { name: 'British Nutrition Foundation: A healthy Ramadan', url: 'https://www.nutrition.org.uk/creating-a-healthy-diet/a-healthy-ramadan' },
   { name: 'Aspetar clinical guidelines: Ramadan fasting and exercise for healthy individuals', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10966349' },
   { name: 'British Heart Foundation: A heart-healthy Ramadan', url: 'https://www.bhf.org.uk/healthy-ramadan' },
+  { name: 'Rains and others, 2015: protein-rich breakfasts, fullness and blood sugar', url: 'https://doi.org/10.1186/s12937-015-0002-7' },
 ];
 
 // ---- Routine, activity and goal options ----
@@ -64,10 +65,14 @@ export const ACTIVITIES = [
   { id: 'training', label: 'I train', hint: 'Gym or sport, three times a week or more' },
 ];
 export const GOALS = [
-  { id: 'energy', label: 'Steady energy' },
-  { id: 'strength', label: 'Keep my strength' },
-  { id: 'sleep', label: 'Better sleep' },
-  { id: 'quran', label: 'More time for Quran' },
+  { id: 'worship', label: 'More time for worship', hint: 'Quran, prayer and dua' },
+  { id: 'sleep', label: 'Better sleep', hint: 'Protect my nights' },
+  { id: 'strength', label: 'Keep my strength', hint: 'Hold on to muscle' },
+];
+export const WATER_TARGETS = [
+  { id: '6', label: '6 glasses' },
+  { id: '8', label: '8 glasses' },
+  { id: '10', label: '10 glasses' },
 ];
 export const TARAWEEH = [
   { id: 'masjid', label: 'At the masjid' },
@@ -85,7 +90,7 @@ export const PLATES = {
       { id: 'protein', label: 'Protein', hint: 'eggs, yogurt, lentils, meat', pts: 2 },
       { id: 'slowcarb', label: 'Slow carbs', hint: 'oats, wholegrain bread, brown rice', pts: 2 },
       { id: 'produce', label: 'Fruit or veg', pts: 1 },
-      { id: 'fats', label: 'Healthy fats', hint: 'nuts, avocado, olive oil', pts: 1 },
+      { id: 'fats', label: 'Healthy fats', hint: 'nuts, avocado, olive oil', pts: 2 },
       { id: 'water', label: 'Two glasses of water', pts: 2 },
       { id: 'salty', label: 'Salty food', pts: -1 },
       { id: 'sugary', label: 'Sugary food or juice', pts: -1 },
@@ -93,13 +98,14 @@ export const PLATES = {
       { id: 'skipped', label: 'I slept through it', pts: 0 },
     ],
     verdicts: [
-      { min: 6, label: 'Strong suhoor', line: 'That plate will carry you. Protein and slow carbs release energy for hours.' },
+      { min: 6, label: 'Strong suhoor', line: 'That plate will carry you. Protein and healthy fats keep you full, and slow carbs release energy for hours.' },
       { min: 3, label: 'Solid suhoor', line: 'Good base. One small upgrade tomorrow makes it stronger.' },
       { min: -9, label: 'Light suhoor', line: 'You may feel this one by Asr. Go easy on yourself this afternoon.' },
     ],
     advice: {
       skipped: 'It happens. Tonight, set suhoor out before bed and put the alarm across the room. Even a date, yogurt and water is a suhoor.',
       'no-protein': 'Add protein tomorrow: eggs, yogurt, lentils or last night’s chicken. It is what holds you past Dhuhr.',
+      'no-fats': 'Add a healthy fat tomorrow: a handful of nuts, half an avocado or olive oil on your eggs. Fat slows the meal down so it lasts longer.',
       'no-slowcarb': 'Add a slow carb tomorrow: oats, wholegrain bread or brown rice. It burns slower than white bread or cereal.',
       'no-water': 'Two glasses of water at suhoor, sipped, not chugged in the last minute.',
       salty: 'Salty food at suhoor tends to mean a thirstier afternoon. Save it for after iftar.',
@@ -113,7 +119,7 @@ export const PLATES = {
     tags: [
       { id: 'dates', label: 'Dates and water first', pts: 2 },
       { id: 'prayed', label: 'Prayed before the main meal', pts: 1 },
-      { id: 'protein', label: 'Protein', pts: 2 },
+      { id: 'protein', label: 'A proper serving of protein', pts: 3 },
       { id: 'produce', label: 'Vegetables or salad', pts: 2 },
       { id: 'slowcarb', label: 'Slow carbs', pts: 1 },
       { id: 'room', label: 'Stopped before I was stuffed', pts: 2 },
@@ -129,7 +135,7 @@ export const PLATES = {
     advice: {
       'no-dates': 'Open with dates and water, then pause. It takes the edge off so you do not race through the main meal.',
       'no-produce': 'Start the main meal with salad, soup or vegetables. They rehydrate you and slow the rest down.',
-      'no-protein': 'Make sure there is protein on the plate. It is what repairs you overnight.',
+      'no-protein': 'Make protein the centre of the plate tomorrow: a palm or two. With only two meals a day, each one has to carry more of it.',
       stuffed: 'Serve one plate, sit down with it, and wait ten minutes before seconds. Fullness arrives late.',
       fried: 'Pick one fried thing you love and enjoy it. Just one.',
       sweets: 'Have the sweet after Taraweeh instead of straight after the fast. It lands softer.',
@@ -149,8 +155,8 @@ export function scorePlate(kind, tags = []) {
   const verdict = plate.verdicts.find((v) => score >= v.min);
   const tips = [];
   const order = kind === 'suhoor'
-    ? [['sugary', has('sugary')], ['salty', has('salty')], ['no-protein', !has('protein')], ['no-slowcarb', !has('slowcarb')], ['no-water', !has('water')], ['fried', has('fried')]]
-    : [['stuffed', has('stuffed')], ['no-dates', !has('dates')], ['no-produce', !has('produce')], ['no-protein', !has('protein')], ['no-room', !has('room') && !has('stuffed')], ['sweets', has('sweets')], ['fried', has('fried')]];
+    ? [['sugary', has('sugary')], ['salty', has('salty')], ['no-protein', !has('protein')], ['no-fats', !has('fats')], ['no-slowcarb', !has('slowcarb')], ['no-water', !has('water')], ['fried', has('fried')]]
+    : [['stuffed', has('stuffed')], ['no-protein', !has('protein')], ['no-dates', !has('dates')], ['no-produce', !has('produce')], ['no-room', !has('room') && !has('stuffed')], ['sweets', has('sweets')], ['fried', has('fried')]];
   for (const [key, on] of order) if (on && tips.length < 2) tips.push(plate.advice[key]);
   return { score, label: verdict.label, line: verdict.line, tips };
 }
@@ -215,4 +221,9 @@ export const HABITS = [
   { id: 'prayers', label: 'Prayers' },
 ];
 
-export const WATER_PACING = 'Two at iftar, one with the meal, two around Isha, one before bed, two at suhoor.';
+export const GLASS_NOTE = 'One glass is 250 ml, about a cup. Water first. Milk and soup count too. Go easy on tea and coffee.';
+export function waterPacing(target) {
+  if (target <= 6) return 'Two at iftar, one with the meal, one around Isha, two at suhoor.';
+  if (target >= 10) return 'Two at iftar, one with the meal, three around Isha and Taraweeh, one before bed, three across suhoor.';
+  return 'Two at iftar, one with the meal, two around Isha, one before bed, two at suhoor.';
+}

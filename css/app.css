@@ -158,6 +158,20 @@ body[data-phase="eat"] .glass[aria-pressed="true"] { background: var(--saffron);
 .quiet { font-size: 14px; color: var(--muted); }
 .closing { padding: 30px var(--pad) 36px; }
 
+/* ---------- wrap up ---------- */
+.wrap { margin-top: 26px; padding: 26px var(--pad) 30px; border-top: 2px solid var(--text); }
+.wrap > p { margin-top: 10px; max-width: 34em; }
+.wrap .btn-big { margin-top: 18px; }
+.wrap.is-closed { background: var(--text); color: var(--ground); }
+.wrap-title { font: italic 900 clamp(44px, 13vw, 60px)/.9 var(--display); text-transform: uppercase; margin-top: 14px; }
+.wrap .stats { border-top-color: currentColor; margin-top: 18px; }
+.wrap.is-closed .btn { background: var(--ground); color: var(--text); border-color: var(--ground); }
+.wrap.is-closed .quiet { color: inherit; opacity: .7; }
+.wrap-next { font-weight: 700; font-size: 19px; line-height: 1.3; }
+.count-static { font-size: clamp(84px, 26vw, 132px); }
+.link-small { font-size: 14px; padding: 0; }
+.chips-tall .chip:only-child, .chips-tall .chip:nth-child(3):last-child { flex-basis: 100%; }
+
 /* ---------- pages ---------- */
 .page-head { padding: 26px var(--pad) 18px; }
 .page-head h1 { font: italic 900 clamp(56px, 17vw, 76px)/.86 var(--display); text-transform: uppercase; }

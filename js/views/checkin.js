@@ -1,18 +1,20 @@
 // The Check in screen: energy, what was on the plate at suhoor and iftar, and what helped.
 
 import { esc, act, chips, refCard } from '../ui.js';
+import { renderWrap } from './wrap.js';
 import { ENERGY_LEVELS, ENERGY_TAGS, PLATES, HELPERS, REFS, SAFETY_NOTE, scorePlate, energyResponse } from '../content.js';
 
 export function renderCheckin(c) {
   return `
   <header class="page-head">
     <h1>Check in</h1>
-    <p>Ten seconds, no grades. What you log here shapes tomorrow's plan.</p>
+    <p>${esc(c.dayName)}. Ten seconds, no grades. What you log here shapes the next day's plan.</p>
   </header>
   ${energy(c)}
   ${plate('suhoor', c)}
   ${plate('iftar', c)}
-  ${reflect(c)}`;
+  ${reflect(c)}
+  ${renderWrap(c)}`;
 }
 
 function energy(c) {
@@ -22,7 +24,7 @@ function energy(c) {
       <strong>${l.n}</strong><span>${esc(l.label)}</span>
     </button>`).join('');
   const earlier = c.log.energy.length > 1
-    ? `<p class="quiet">Earlier today: ${c.log.energy.slice(0, -1).map((e) => `${esc(e.at)} ${e.level}`).join(', ')}</p>` : '';
+    ? `<p class="quiet">Earlier: ${c.log.energy.slice(0, -1).map((e) => `${esc(e.at)} ${e.level}`).join(', ')}</p>` : '';
   const response = last ? `
     <div class="feedback">
       ${energyResponse(last.level, last.tags).map((l) => `<p>${esc(l)}</p>`).join('')}
@@ -60,9 +62,9 @@ function reflect(c) {
   const r = c.log.reflect || { tags: [], note: '' };
   return `
   <section class="card">
-    <h2 class="section-title">What helped today?</h2>
+    <h2 class="section-title">What helped?</h2>
     ${chips('helper', HELPERS, r.tags)}
-    <label class="field-label" for="note">Anything to remember for tomorrow</label>
+    <label class="field-label" for="note">Anything to remember for next time</label>
     <textarea id="note" data-field="note" rows="3" placeholder="Slept at ten and Fajr felt easy">${esc(r.note || '')}</textarea>
     ${r.tags.length ? '<p class="quiet">Saved. Your week view tracks what keeps showing up.</p>' : ''}
   </section>`;

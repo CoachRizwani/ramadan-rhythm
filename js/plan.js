@@ -9,7 +9,8 @@ export const DEFAULT_PROFILE = {
   workStart: 9 * 60,
   workEnd: 17 * 60,
   activity: 'light',     // light | active | training
-  goal: 'energy',        // energy | strength | sleep | quran
+  goals: [],             // up to two of: worship | sleep | strength
+  water: null,           // glasses a night; null picks 8, or 10 for people who train
   taraweeh: 'masjid',    // masjid | home | none
 };
 
@@ -27,6 +28,12 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   const blocks = [];
   const add = (b) => { blocks.push(b); return b; };
 
+  const goals = Array.isArray(p.goals) ? p.goals : [];
+  const wantsWorship = goals.includes('worship');
+  const wantsSleep = goals.includes('sleep');
+  const wantsStrength = goals.includes('strength');
+  const bigEater = p.activity === 'training' || wantsStrength;
+
   const nightShift = p.routine !== 'home' && p.workEnd <= p.workStart;
   const hasWork = p.routine !== 'home' && !nightShift;
   const ws = hasWork ? p.workStart : null;
@@ -37,12 +44,18 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   if (lowEnergy) level = level === 'training' ? 'active' : 'light';
 
   // ---- Suhoor and Fajr ----
-  const suhoorLen = p.activity === 'training' || p.goal === 'strength' ? 55 : 45;
+  const suhoorLen = bigEater ? 55 : 45;
   const wake = round5(t.fajr - suhoorLen);
+  // Extra worship: a short night prayer before suhoor, unless sleep is also a priority.
+  const qiyam = wantsWorship && !wantsSleep ? 15 : 0;
+  if (qiyam) {
+    add({ id: 'qiyam', kind: 'worship', start: wake - qiyam, end: wake, check: true,
+      title: 'Night prayer, 10 minutes', note: 'A few quiet minutes of prayer and dua before you eat.' });
+  }
   add({
     id: 'suhoor', kind: 'meal', start: wake, end: t.fajr, check: true, ref: 'suhoor',
     title: 'Suhoor',
-    note: 'Slow carbs, protein, fruit and two glasses of water. Skip the salty and sugary stuff: it makes the afternoon thirstier.',
+    note: 'Start with protein and healthy fats: eggs, yogurt, nuts, avocado. Add a slow carb such as oats, some fruit and two glasses of water. Skip salty and sugary food: it makes the afternoon thirstier.',
     cutoff: t.fajr,
   });
   add({ id: 'fajr', kind: 'prayer', start: t.fajr, end: t.fajr + 15, check: true, title: 'Fajr', note: 'The fast begins.' });
@@ -52,7 +65,7 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   let morningSleep = 0;
   let awakeAfterFajr = true;
   let sleepBackStart = fajrDone + 5;
-  if (p.goal === 'quran') sleepBackStart += 20;
+  if (wantsWorship) sleepBackStart += 20;
   if (hasWork) {
     const getReady = ws - 60;
     if (getReady - sleepBackStart >= 60) {
@@ -94,7 +107,7 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   const dinnerStart = t.maghrib + 25;
   const dinnerEnd = dinnerStart + 35;
   add({ id: 'dinner', kind: 'meal', start: dinnerStart, end: dinnerEnd, check: false, ref: 'thirds',
-    title: 'Main meal', note: 'Half the plate vegetables, a quarter protein, a quarter slow carbs. Eat slowly and stop before you are stuffed.' });
+    title: 'Main meal', note: `Make protein the star: ${bigEater ? 'two palms' : 'a palm or two'} of chicken, fish, meat, eggs or lentils. Fill half the plate with vegetables, then add a fist of slow carbs. Eat slowly and stop before you are stuffed.` });
 
   // ---- Isha and Taraweeh ----
   const taraweehLen = ramadan ? TARAWEEH_MINUTES[p.taraweeh] ?? 75 : 0;
@@ -140,17 +153,19 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   });
 
   // ---- Quran ----
-  const quranLen = p.goal === 'quran' ? 20 : 15;
-  const wantQuran = p.goal === 'quran' ? 2 : 1;
+  const quranLen = wantsWorship ? 20 : 15;
+  const wantQuran = wantsWorship ? 2 : 1;
   const overlaps = (s, e) => blocks.some((b) => b.kind !== 'work' && s < b.end && e > b.start);
   const candidates = [];
-  if (awakeAfterFajr || p.goal === 'quran') {
+  if (awakeAfterFajr || wantsWorship) {
     candidates.push({ start: fajrDone, note: 'The quietest minutes of the day. Even one page.' });
   }
   const beforeMove = (move.slot === 'pre' ? move.start : t.maghrib) - quranLen - 10;
   if (beforeMove >= freeFrom) candidates.push({ start: round5(beforeMove), note: 'The last stretch before Maghrib. Let this carry you to iftar.' });
-  candidates.push({ start: nightEnd + (move.slot === 'late' ? moveLen + 15 : 5), note: 'A few pages before bed, while Taraweeh is still fresh.' });
-  if (hasWork) candidates.push({ start: t.dhuhr + 15, note: 'Lunch break has no lunch in it. Use some of it here.' });
+  const late = { start: nightEnd + (move.slot === 'late' ? moveLen + 15 : 5), note: 'A few pages before bed, while Taraweeh is still fresh.' };
+  const lunch = hasWork ? { start: t.dhuhr + 15, note: 'Lunch break has no lunch in it. Use some of it here.' } : null;
+  // When sleep is a priority, the late-night slot is the last resort.
+  for (const c of wantsSleep ? [lunch, late] : [late, lunch]) if (c) candidates.push(c);
   let placed = 0;
   for (const c of candidates) {
     if (placed >= wantQuran) break;
@@ -162,17 +177,19 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
 
   // ---- Nap ----
   let nap = 0;
-  const napStart = t.dhuhr + 20;
+  let napStart = t.dhuhr + 20;
+  const napClash = blocks.find((b) => b.kind !== 'work' && napStart < b.end && napStart + 20 > b.start);
+  if (napClash) napStart = napClash.end + 5;      // nap goes after a midday Quran block, not on top of it
   const freeAtMidday = !hasWork || we <= t.dhuhr || ws >= napStart + 30;
 
   // ---- Wind down and sleep ----
   const lastThing = Math.max(...blocks.filter((b) => b.kind !== 'work').map((b) => b.end));
-  const wakeTomorrow = round5(nextFajr + 1440 - suhoorLen);
+  const wakeTomorrow = round5(nextFajr + 1440 - suhoorLen) - qiyam;
   const windLen = 30;
   const earliest = Math.ceil(lastThing / 5) * 5 + windLen;    // wind down starts once the last block ends
   let sleepAt = earliest + 10;
   sleepAt = Math.max(sleepAt, wakeTomorrow - 480);            // no need to be in bed more than 8 hours
-  if (p.goal !== 'sleep' && !lowEnergy) sleepAt = Math.max(sleepAt, 21 * 60 + 30);
+  if (!wantsSleep && !lowEnergy) sleepAt = Math.max(sleepAt, 21 * 60 + 30);
   if (lowEnergy) sleepAt -= 30;                               // low energy: bed half an hour earlier
   sleepAt = Math.min(sleepAt, wakeTomorrow - 180);
   sleepAt = Math.max(sleepAt, earliest);
@@ -194,7 +211,7 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
 
   blocks.sort((a, b) => a.start - b.start || a.end - b.end);
 
-  const waterTarget = p.activity === 'training' ? 10 : 8;
+  const waterTarget = Number(p.water) || (p.activity === 'training' ? 10 : 8);
   return {
     blocks,
     stats: {
@@ -203,7 +220,7 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
       nightSleep, morningSleep, nap,
       sleep: nightSleep + morningSleep + nap,
       water: waterTarget,
-      wake, sleepAt, wakeTomorrow,
+      wake: wake - qiyam, sleepAt, wakeTomorrow,
     },
     flags: { nightShift, lowEnergy, level },
   };
