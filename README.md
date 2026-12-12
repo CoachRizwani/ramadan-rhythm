@@ -4,7 +4,7 @@
 
 A daily wellness planner for Ramadan. Plenty of apps track worship. This one looks after the body that shows up for it: food, water, sleep and movement, planned around your local prayer times.
 
-Built by Coach Rizwani, ISSA-certified nutritionist and trainer, for the BuildGood Ramadan Global Buildathon (7 to 13 December 2026), Productivity track.
+Built by Coach Rizwani, ISSA-certified trainer and nutritionist, for the BuildGood Ramadan Global Buildathon (7 to 13 December 2026), Productivity track.
 
 ## For judges
 
