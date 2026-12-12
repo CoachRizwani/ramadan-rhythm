@@ -61,7 +61,7 @@ export function insights(state, todayKey) {
   const out = [];
   const tests = [
     [(d) => d.log.suhoor && d.log.suhoor.tags.includes('protein'), 'Protein at suhoor is working for you.', 'Protein at suhoor has not lifted your energy yet.'],
-    [(d) => d.habits.water, 'Hitting your water target shows up the next afternoon.', 'Water alone is not moving your energy much.'],
+    [(d) => d.habits.water, 'Days you hit your water target are better days.', 'Water alone is not moving your energy much.'],
     [(d) => d.habits.sleep, 'Lights out on time pays you back.', 'Bedtime is not the lever right now.'],
     [(d) => d.habits.move, 'Days you move are better days.', 'Movement days have felt harder. Try the lighter option.'],
   ];

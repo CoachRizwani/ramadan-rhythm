@@ -1,0 +1,69 @@
+# Ramadan Rhythm
+
+A daily wellness planner for Ramadan. Plenty of apps track worship. This one looks after the body that shows up for it: food, water, sleep and movement, planned around your local prayer times.
+
+Built by Coach Rizwani for the BuildGood Ramadan Global Buildathon (7 to 13 December 2026), Productivity track.
+
+## What it does
+
+1. **Four questions.** Where you are fasting, what your days look like, how active you are, and what matters most this Ramadan.
+2. **Today's rhythm.** A full day built from your Fajr and Maghrib times: suhoor, all five prayers, work, movement, iftar, Taraweeh, Quran, wind down and sleep. A countdown and a 24-hour strip show where you are in the fast.
+3. **Check off and check in.** Tick habits as you go, count your water, log your energy in ten seconds, and note what was on your plate at suhoor and iftar. Each check-in gives plain feedback, with no grades and no guilt.
+4. **Adapt.** If your energy runs low, the next plan gets lighter: easier movement and an earlier night.
+5. **Your week.** Seven days of habits and energy, and the patterns behind your good days.
+
+Ramadan has not started yet, so the app opens in preview mode: it shows how any day of the coming Ramadan will run in your city. You can also practise on today's prayer times.
+
+## How it is built
+
+No sign-in, no server, no tracking. Everything is saved on the person's own device.
+
+Plans come from written rules, not from a live AI model, so they are instant, free and always available.
+
+The code is split into small parts so each can be changed without touching the rest:
+
+| File | Job |
+| --- | --- |
+| `js/prayer.js` | Prayer times, time zones, the Hijri calendar and when Ramadan starts |
+| `js/plan.js` | The rules that turn prayer times and a profile into a day |
+| `js/content.js` | Every piece of guidance, the meal and energy feedback, and the references |
+| `js/insights.js` | The week view and the patterns it finds |
+| `js/store.js` | Saving and loading on the device |
+| `js/cities.js` | Built-in city list |
+| `js/views/` | One file per screen: today, check in, week, setup |
+| `js/main.js` | Ties it together and handles taps |
+| `css/app.css` | The look |
+
+## Run it
+
+It is a static site. Serve the folder with any web server:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+Run the checks for prayer times and the plan rules:
+
+```
+node test/plan.test.mjs
+```
+
+## Guidance and references
+
+This app gives general wellness guidance, not medical advice. Anyone with a medical condition, on medication, pregnant or breastfeeding should speak to their doctor about fasting.
+
+Health guidance draws on:
+
+- British Nutrition Foundation, A healthy Ramadan
+- Aspetar clinical guidelines: Ramadan fasting and exercise for healthy individuals
+- British Heart Foundation, A heart-healthy Ramadan
+
+Hadith references were checked against Arabic sources through Qaf (qaf.ai) and are given in plain-English renderings. Quran wording is quoted from the M.A.S. Abdel Haleem translation via Quran.com. Each reference in the app links to its source.
+
+## Tools used
+
+- Claude (Anthropic) for planning, code and design
+- adhan-js for prayer time calculation (MIT licence, in `vendor/`)
+- Sofia Sans and Sofia Sans Extra Condensed typefaces (SIL Open Font Licence, in `fonts/`)
