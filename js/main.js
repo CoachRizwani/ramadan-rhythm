@@ -6,7 +6,8 @@ import {
   prayerTimes, ramadanInfo, todayIn, secondsNowIn, addDays, keyOf, weekday,
   defaultMethod, defaultMadhab, deviceZone,
 } from './prayer.js';
-import { buildPlan, position, ROUTINE_HOURS } from './plan.js';
+import { buildPlan, position, phaseOf, ROUTINE_HOURS } from './plan.js';
+import { buildCalendar } from './calendar.js';
 import { isLowEnergy, sampleLogs } from './insights.js';
 import { carryOver } from './carry.js';
 import { CITIES, findCities, guessCity } from './cities.js';
@@ -29,7 +30,7 @@ const LOG_EDITS = new Set(['toggle', 'water', 'energy', 'energytag', 'plate-suho
 const root = document.getElementById('app');
 let S = store.load();
 let ctx = null;
-const ui = { tab: 'today', openRef: null, cityQuery: '', cityResults: [], locMessage: '', confirmReset: false, liveDay: null };
+const ui = { tab: 'today', openRef: null, cityQuery: '', cityResults: [], locMessage: '', calMessage: '', confirmReset: false, liveDay: null };
 
 const fallbackCity = () => guessCity(deviceZone()) || CITIES.find((c) => c.name === 'Makkah');
 if (!S.location) S.location = { ...fallbackCity() };
@@ -96,8 +97,9 @@ function context() {
   const times = prayerTimes(loc, planDate, cfg);
   const realTimes = mode === 'preview' || !isCurrent ? prayerTimes(loc, today, cfg) : times;
   const nextFajr = prayerTimes(loc, addDays(planDate, 1), cfg).fajr;
+  const stage = mode === 'practice' ? null : phaseOf(ramDay);   // which third of the month
   const plan = buildPlan({
-    times, nextFajr, profile: S.profile,
+    times, nextFajr, profile: S.profile, phase: stage, ramDay,
     lowEnergy: isLowEnergy(S, planDate, prefix),
     ramadan: mode !== 'practice',
     friday: weekday(planDate) === 5,
@@ -111,7 +113,7 @@ function context() {
   const targetMin = phase === 'fast' ? times.maghrib : clockMin < times.fajr ? times.fajr : nextFajr + 1440;
 
   return {
-    S, ui, loc, today, ram, mode, ramDay, isCurrent, planDate, prefix, dayKey,
+    S, ui, loc, cfg, today, ram, mode, ramDay, stage, isCurrent, planDate, prefix, dayKey,
     dayName: mode === 'practice' ? 'Today' : `Day ${ramDay}`,
     times, realTimes, plan, nowMin, phase,
     target: { min: targetMin, sec: targetMin * 60 - nowSec },
@@ -205,6 +207,7 @@ function goTop(tab) {
   ui.tab = tab;
   ui.openRef = null;
   ui.confirmReset = false;
+  ui.calMessage = '';
   try { if (window.location.hash !== `#${tab}`) window.location.hash = tab; } catch { /* hash not available */ }
   window.scrollTo(0, 0);
 }
@@ -297,6 +300,32 @@ const actions = {
   finish() {
     S.ready = true;
     goTop('today');
+  },
+  // One tap for judges and the curious: a sample week, landing on the day after a hard one.
+  demo() {
+    S.view.mode = 'ramadan';
+    ctx = context();
+    actions.sample('load');
+    S.ready = true;
+    goTop('today');
+  },
+  calendar() {
+    const text = buildCalendar({ loc: ctx.loc, cfg: ctx.cfg, ram: ctx.ram, profile: S.profile });
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ramadan-rhythm.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      ui.calMessage = window.self !== window.top
+        ? 'Downloads are switched off in this preview. Open the public site in your browser and tap this again.'
+        : `Done. Open the downloaded file to add all ${ctx.ram.length} days to your calendar.`;
+    } catch {
+      ui.calMessage = 'Your browser blocked the download. Try again in Safari or Chrome.';
+    }
   },
   sample(what) {
     if (what === 'load') {

@@ -104,8 +104,19 @@ a { color: inherit; }
 .tag-white { background: var(--white); color: var(--black); }
 .row.k-prayer .tag-white { background: var(--black); color: var(--white); }
 
+/* ---------- coach's note ---------- */
+.coach { margin: 0 var(--pad) 30px; padding: 18px 18px 16px; background: var(--soft); }
+.coach-phase { font: italic 800 22px/1 var(--display); text-transform: uppercase; color: var(--red); }
+.coach-text { margin-top: 10px; font-size: 19px; font-weight: 600; line-height: 1.35; }
+.coach-by { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.by { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.demo { margin-top: 22px; }
+.demo .btn { margin-top: 0; }
+.demo .quiet { margin-top: 10px; }
+.btn-wide { width: 100%; }
+
 /* ---------- up next ---------- */
-.upnext { padding: 30px var(--pad) 30px; }
+.upnext { padding: 28px var(--pad) 26px; }
 .tag {
   display: inline-block; background: var(--red); color: #FFFFFF; font-weight: 700; font-size: 14px;
   padding: 4px 12px 4px 10px; transform: skewX(-9deg); margin-left: 2px;
@@ -128,8 +139,6 @@ a { color: inherit; }
 .adapt { margin: 14px var(--pad) 0; padding: 13px 16px; background: var(--red); color: #FFFFFF; font-size: 15px; font-weight: 600; }
 .rows { margin-top: 16px; }
 .row { display: grid; grid-template-columns: 70px 1fr 44px; gap: 10px; align-items: start; padding: 15px var(--pad); }
-.row + .row:not(.k-prayer) { box-shadow: inset 0 1px 0 var(--faint); }
-.row.k-prayer + .row { box-shadow: none; }
 .row-time { font: italic 800 28px/1 var(--display); font-variant-numeric: tabular-nums; padding-top: 1px; }
 .row-time small { font: 600 12px var(--body); margin-left: 2px; }
 .row-body h3 { font-size: 18px; font-weight: 700; line-height: 1.25; }
@@ -146,9 +155,10 @@ a { color: inherit; }
 .row.is-past .row-time, .row.is-past .row-body { opacity: .5; }
 .row.is-now .row-time { color: var(--red); }
 
-.check { width: 44px; height: 44px; box-shadow: inset 0 0 0 2px currentColor; display: grid; place-items: center; }
+.check { width: 44px; height: 44px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; }
+.row.k-prayer .check { background: rgba(0, 0, 0, .16); }
 .check svg { width: 26px; height: 26px; fill: none; stroke: #FFFFFF; stroke-width: 3.4; stroke-linecap: square; opacity: 0; }
-.check[aria-pressed="true"] { background: var(--red); box-shadow: none; }
+.check[aria-pressed="true"], .row.k-prayer .check[aria-pressed="true"] { background: var(--red); }
 .check[aria-pressed="true"] svg { opacity: 1; }
 .check-gap { width: 44px; }
 

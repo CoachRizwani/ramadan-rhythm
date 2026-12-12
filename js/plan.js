@@ -20,10 +20,18 @@ export const ROUTINE_HOURS = {
   shift: [7 * 60, 15 * 60],
 };
 
+// Ramadan in three phases, planned the way a season is planned.
+export function phaseOf(day) {
+  if (!day) return null;
+  if (day <= 10) return 'settle';
+  if (day <= 20) return 'steady';
+  return 'last';
+}
+
 const TARAWEEH_MINUTES = { masjid: 75, home: 40, none: 0 };
 const round5 = (n) => Math.round(n / 5) * 5;
 
-export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false, ramadan = true, friday = false }) {
+export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false, ramadan = true, friday = false, phase = null, ramDay = 0 }) {
   const p = { ...DEFAULT_PROFILE, ...profile };
   const blocks = [];
   const add = (b) => { blocks.push(b); return b; };
@@ -39,18 +47,27 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   const ws = hasWork ? p.workStart : null;
   const we = hasWork ? p.workEnd : null;
 
-  // Low energy yesterday or today: step the movement down one level and protect sleep.
+  // Phase rules. The first three days ease the body in. The last ten nights protect the night.
+  const lastTen = phase === 'last';
+  const easing = phase === 'settle' && ramDay >= 1 && ramDay <= 3;
+
+  // Movement steps down a level for the phase, and again if energy has been low.
+  const down = (l) => (l === 'training' ? 'active' : 'light');
   let level = p.activity;
-  if (lowEnergy) level = level === 'training' ? 'active' : 'light';
+  if (lastTen || easing) level = down(level);
+  if (lowEnergy) level = down(level);
 
   // ---- Suhoor and Fajr ----
   const suhoorLen = bigEater ? 55 : 45;
   const wake = round5(t.fajr - suhoorLen);
-  // Extra worship: a short night prayer before suhoor, unless sleep is also a priority.
-  const qiyam = wantsWorship && !wantsSleep ? 15 : 0;
+  // A night prayer before suhoor: for everyone in the last ten nights,
+  // and earlier in the month for people who asked for more worship (unless sleep is also a priority).
+  const qiyam = lastTen ? (wantsSleep ? 15 : 25) : (wantsWorship && !wantsSleep ? 15 : 0);
   if (qiyam) {
-    add({ id: 'qiyam', kind: 'worship', start: wake - qiyam, end: wake, check: true,
-      title: 'Night prayer, 10 minutes', note: 'A few quiet minutes of prayer and dua before you eat.' });
+    add({ id: 'qiyam', kind: 'worship', start: wake - qiyam, end: wake, check: true, ref: lastTen ? 'lastTen' : null,
+      title: `Night prayer, ${qiyam} minutes`,
+      note: lastTen ? 'The last ten nights. Rise a little earlier and give this time to prayer and dua.'
+        : 'A few quiet minutes of prayer and dua before you eat.' });
   }
   add({
     id: 'suhoor', kind: 'meal', start: wake, end: t.fajr, check: true, ref: 'suhoor',
@@ -130,11 +147,14 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
     move = { start: preStart, end: preStart + moveLen, slot: 'pre' };
   } else if (level === 'light' && afterMeal + 15 <= t.isha - 5) {
     move = { start: afterMeal, end: afterMeal + 15, slot: 'meal' };
+  } else if (lowEnergy && hasWork) {
+    // Low energy: nothing goes after Taraweeh, so the night can start earlier.
+    move = { start: t.dhuhr + 15, end: t.dhuhr + 30, slot: 'lunch' };
   } else {
     move = { start: nightEnd + 10, end: nightEnd + 10 + moveLen, slot: 'late' };
   }
   const moveTitle = {
-    light: move.slot === 'meal' ? 'Walk, 15 minutes' : 'Walk, 20 minutes',
+    light: move.slot === 'meal' || move.slot === 'lunch' ? 'Walk, 15 minutes' : 'Walk, 20 minutes',
     active: 'Brisk walk or bodyweight circuit, 30 minutes',
     training: 'Strength session, 45 minutes',
   }[level];
@@ -143,13 +163,16 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
       ? 'Keep the weight, cut the sets. You finish right before iftar, so you refuel within minutes.'
       : 'Easy enough that you could hold a conversation. You finish right before iftar.',
     meal: 'A short walk after eating helps digestion and wakes you up for Isha.',
+    lunch: 'A short walk after Dhuhr. Nothing is planned after Taraweeh tonight, so you can get to bed.',
     late: level === 'training'
       ? 'You are fed and hydrated now. Keep it tight so it does not eat your sleep.'
       : 'Short and easy. The walk home from the masjid counts.',
   }[move.slot];
   add({
     id: 'move', kind: 'move', start: move.start, end: move.end, check: true, title: moveTitle,
-    note: lowEnergy ? `${moveNote} Lighter today because your energy ran low. That is the plan adapting, not you slipping.` : moveNote,
+    note: lowEnergy ? `${moveNote} Lighter today because your energy ran low. That is the plan adapting, not you slipping.`
+      : lastTen ? `${moveNote} Kept light on purpose: this week your energy belongs to the night.`
+        : easing ? `${moveNote} Kept light for the first three days while your body adjusts.` : moveNote,
   });
 
   // ---- Quran ----
@@ -163,9 +186,9 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   const beforeMove = (move.slot === 'pre' ? move.start : t.maghrib) - quranLen - 10;
   if (beforeMove >= freeFrom) candidates.push({ start: round5(beforeMove), note: 'The last stretch before Maghrib. Let this carry you to iftar.' });
   const late = { start: nightEnd + (move.slot === 'late' ? moveLen + 15 : 5), note: 'A few pages before bed, while Taraweeh is still fresh.' };
-  const lunch = hasWork ? { start: t.dhuhr + 15, note: 'Lunch break has no lunch in it. Use some of it here.' } : null;
+  const lunch = hasWork ? { start: move.slot === 'lunch' ? move.end + 5 : t.dhuhr + 15, note: 'Lunch break has no lunch in it. Use some of it here.' } : null;
   // When sleep is a priority, the late-night slot is the last resort.
-  for (const c of wantsSleep ? [lunch, late] : [late, lunch]) if (c) candidates.push(c);
+  for (const c of wantsSleep || lowEnergy ? [lunch, late] : [late, lunch]) if (c) candidates.push(c);
   let placed = 0;
   for (const c of candidates) {
     if (placed >= wantQuran) break;
@@ -178,8 +201,12 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   // ---- Nap ----
   let nap = 0;
   let napStart = t.dhuhr + 20;
-  const napClash = blocks.find((b) => b.kind !== 'work' && napStart < b.end && napStart + 20 > b.start);
-  if (napClash) napStart = napClash.end + 5;      // nap goes after a midday Quran block, not on top of it
+  // The nap goes after any midday walk or Quran block, never on top of one.
+  for (let i = 0; i < 4; i++) {
+    const clash = blocks.find((b) => b.kind !== 'work' && napStart < b.end && napStart + 20 > b.start);
+    if (!clash) break;
+    napStart = clash.end + 5;
+  }
   const freeAtMidday = !hasWork || we <= t.dhuhr || ws >= napStart + 30;
 
   // ---- Wind down and sleep ----
@@ -189,17 +216,17 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
   const earliest = Math.ceil(lastThing / 5) * 5 + windLen;    // wind down starts once the last block ends
   let sleepAt = earliest + 10;
   sleepAt = Math.max(sleepAt, wakeTomorrow - 480);            // no need to be in bed more than 8 hours
-  if (!wantsSleep && !lowEnergy) sleepAt = Math.max(sleepAt, 21 * 60 + 30);
+  if (!wantsSleep && !lowEnergy && !lastTen) sleepAt = Math.max(sleepAt, 21 * 60 + 30);
   if (lowEnergy) sleepAt -= 30;                               // low energy: bed half an hour earlier
   sleepAt = Math.min(sleepAt, wakeTomorrow - 180);
   sleepAt = Math.max(sleepAt, earliest);
   const nightSleep = Math.max(0, wakeTomorrow - sleepAt);
 
-  if (freeAtMidday && (nightSleep + morningSleep < 450 || lowEnergy || !hasWork)) {
+  if (freeAtMidday && (nightSleep + morningSleep < 450 || lowEnergy || lastTen || !hasWork)) {
     nap = 20;
     add({ id: 'nap', kind: 'sleep', start: napStart, end: napStart + 20, check: true, title: 'Nap, 20 minutes',
       note: 'Set an alarm. Twenty minutes tops up the tank without leaving you groggy.' });
-  } else if (nightSleep + morningSleep < 390) {
+  } else if (nightSleep + morningSleep < 390 || lastTen) {
     add({ id: 'nap', kind: 'sleep', start: napStart, end: napStart + 15, check: true, optional: true,
       title: 'Eyes closed, 15 minutes', note: 'Sleep is short today. If you can find a quiet corner after Dhuhr, take it.' });
   }
@@ -222,7 +249,7 @@ export function buildPlan({ times: t, nextFajr, profile = {}, lowEnergy = false,
       water: waterTarget,
       wake: wake - qiyam, sleepAt, wakeTomorrow,
     },
-    flags: { nightShift, lowEnergy, level },
+    flags: { nightShift, lowEnergy, level, phase, easing, lastTen },
   };
 }
 

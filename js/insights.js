@@ -82,13 +82,14 @@ export function insights(state, day, prefix = '', waterTarget = 8) {
 
 // A believable week of logs so the week view can be explored straight away.
 export function sampleLogs(today, prefix = '') {
+  // Six days ending on a hard one, so the next day shows the plan adapting.
   const week = [
-    { e: [2, 2], protein: false, water: 4, sleep: false, move: false, quran: true, helped: ['people'] },
-    { e: [3, 2], protein: false, water: 5, sleep: false, move: true, quran: true, helped: ['move'] },
-    { e: [4, 3], protein: true, water: 8, sleep: true, move: true, quran: true, helped: ['suhoor', 'early'] },
-    { e: [4, 4], protein: true, water: 7, sleep: true, move: false, quran: true, helped: ['suhoor', 'water'] },
+    { e: [3, 3], protein: false, water: 5, sleep: false, move: true, quran: true, helped: ['people'] },
+    { e: [4, 4], protein: true, water: 8, sleep: true, move: true, quran: true, helped: ['suhoor', 'early'] },
+    { e: [4, 3], protein: true, water: 7, sleep: true, move: false, quran: true, helped: ['suhoor', 'water'] },
     { e: [3, 2], protein: false, water: 6, sleep: false, move: true, quran: false, helped: ['nap'] },
     { e: [4, 4], protein: true, water: 8, sleep: true, move: true, quran: true, helped: ['suhoor', 'plan'] },
+    { e: [2, 2], protein: false, water: 4, sleep: false, move: false, quran: true, helped: ['people'] },
   ];
   const logs = {};
   week.forEach((w, i) => {

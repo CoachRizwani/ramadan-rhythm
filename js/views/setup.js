@@ -2,7 +2,7 @@
 
 import { esc, act, chips, toTimeInput, refCard, fmt, dateLabel } from '../ui.js';
 import { METHODS, PRAYERS, defaultMethod, defaultMadhab } from '../prayer.js';
-import { ROUTINES, ACTIVITIES, GOALS, TARAWEEH, WATER_TARGETS, REFS, HEALTH_SOURCES, SAFETY_NOTE } from '../content.js';
+import { ROUTINES, ACTIVITIES, GOALS, TARAWEEH, WATER_TARGETS, REFS, HEALTH_SOURCES, SAFETY_NOTE, COACH } from '../content.js';
 import { DEFAULT_PROFILE } from '../plan.js';
 
 export function renderSetup(c, first) {
@@ -11,7 +11,12 @@ export function renderSetup(c, first) {
     <header class="hero hero-intro">
       <img class="logo logo-big" src="brand/logo.webp" alt="Ramadan Rhythm" width="1100" height="595">
       <p class="intro">Plenty of apps track your worship. This one looks after the body that shows up for it: food, water, sleep and movement, planned around your prayer times.</p>
+      <p class="by">Built by ${esc(COACH.name)}, ${esc(COACH.credentials)}.</p>
       ${refCard(REFS.amanah)}
+      <div class="demo">
+        <button type="button" class="btn btn-wide" ${act('demo')}>Try the demo</button>
+        <p class="quiet">Loads a sample week and opens on day 7, so you can see the plan adapt. No setup needed.</p>
+      </div>
     </header>
     <div class="page-head"><h1>Four questions</h1><p>Takes under a minute. Everything stays on this device.</p></div>`
     : `<header class="page-head"><h1>Setup</h1><p>Change anything here and today's plan rebuilds straight away.</p></header>`;
@@ -45,7 +50,7 @@ export function renderSetup(c, first) {
     <p class="quiet">One glass is 250 ml, about a cup. Eight is a good default. Start at six if that feels like a lot, and go to ten if you train or sweat at work.</p>
     ${chips('watertarget', WATER_TARGETS, String(c.plan.stats.water))}
   </section>`}
-  ${first ? `<div class="cta"><button type="button" class="btn btn-big" ${act('finish')}>Build my day</button></div>` : advanced(c) + about(c)}`;
+  ${first ? `<div class="cta"><button type="button" class="btn btn-big" ${act('finish')}>Build my day</button></div>` : calendar(c) + advanced(c) + about(c)}`;
 }
 
 function location(c) {
@@ -63,6 +68,17 @@ function location(c) {
     <ul class="results" id="city-results">${results}</ul>
     <button type="button" class="link" ${act('locate')}>Use my current location</button>
     ${c.ui.locMessage ? `<p class="quiet">${esc(c.ui.locMessage)}</p>` : ''}
+  </section>`;
+}
+
+function calendar(c) {
+  return `
+  <section class="card">
+    <h2 class="section-title">Put Ramadan in your calendar</h2>
+    <p>One file adds a suhoor wake-up, iftar and lights-out for all ${c.ram.length} days, each with an alert, using your prayer times and setup. Your phone does the reminding, so this app can stay closed.</p>
+    <button type="button" class="btn" ${act('calendar')}>Add Ramadan to my calendar</button>
+    ${c.ui.calMessage ? `<p class="quiet">${esc(c.ui.calMessage)}</p>` : ''}
+    <p class="quiet">Changed your city, hours or goals? Download it again. Days follow the calculated start of Ramadan, shifted by your moon sighting setting.</p>
   </section>`;
 }
 
@@ -112,5 +128,5 @@ function about(c) {
          <div class="pair"><button type="button" class="btn" ${act('reset', 'yes')}>Erase everything</button><button type="button" class="btn btn-ghost" ${act('reset', 'no')}>Keep my data</button></div>`
       : `<button type="button" class="btn btn-ghost" ${act('reset', 'ask')}>Erase everything</button>`}
   </section>
-  <p class="credit">Built by Coach Rizwani for the BuildGood Ramadan Global Buildathon, December 2026.</p>`;
+  <p class="credit">Built by ${esc(COACH.name)}, ${esc(COACH.credentials)}, for the BuildGood Ramadan Global Buildathon, December 2026.</p>`;
 }

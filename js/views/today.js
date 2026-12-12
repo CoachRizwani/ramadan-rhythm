@@ -1,11 +1,11 @@
 // The Today screen: countdown, the 24-hour rhythm strip, what is next, and the full day.
 
 import { esc, act, clock, fmt, dur, countdown, dateLabel, refCard } from '../ui.js';
-import { REFS, GLASS_NOTE, waterPacing } from '../content.js';
+import { REFS, GLASS_NOTE, PHASES, COACH, coachNote, waterPacing } from '../content.js';
 import { renderWrap } from './wrap.js';
 
 export function renderToday(c) {
-  return hero(c) + carried(c) + modeBar(c) + upNext(c) + timeline(c) + water(c) + renderWrap(c) + closing();
+  return hero(c) + modeBar(c) + carried(c) + upNext(c) + coach(c) + timeline(c) + water(c) + renderWrap(c) + closing();
 }
 
 // ---- hero ----
@@ -108,10 +108,11 @@ function modeBar(c) {
     </section>`;
   }
   const away = c.ram.daysUntil === 1 ? 'Ramadan starts tomorrow.' : `Ramadan is ${c.ram.daysUntil} days away.`;
+  const sample = c.S.sample ? ` A sample week is loaded. <button type="button" class="link link-small" ${act('sample', 'clear')}>Clear it</button>` : '';
   if (c.mode === 'preview') {
     return `
     <section class="mode">
-      <p>${away} This is how day ${c.ramDay} will run in ${esc(c.loc.name)}. Each day keeps its own check-ins, so you can try a few days in a row.</p>
+      <p>${away} You are previewing day ${c.ramDay} in ${esc(c.loc.name)}. Each day keeps its own check-ins.${sample}</p>
       <div class="mode-row">
         ${stepper('day', c, c.ram.length)}
         <button type="button" class="link" ${act('mode', 'today')}>Use today's times</button>
@@ -120,8 +121,20 @@ function modeBar(c) {
   }
   return `
   <section class="mode">
-    <p>${away} You are running a practice fast on today's prayer times.</p>
+    <p>${away} You are running a practice fast on today's prayer times.${sample}</p>
     <div class="mode-row"><button type="button" class="link" ${act('mode', 'ramadan')}>Preview a day in Ramadan</button></div>
+  </section>`;
+}
+
+// ---- the coach's note for the day ----
+function coach(c) {
+  if (!c.stage) return '';
+  const ph = PHASES[c.stage];
+  return `
+  <section class="coach">
+    <p class="coach-phase">Phase ${ph.n} of 3: ${esc(ph.name)}</p>
+    <p class="coach-text">${esc(coachNote(c.ramDay))}</p>
+    <p class="coach-by">${esc(COACH.name)}, ${esc(COACH.credentials)}</p>
   </section>`;
 }
 

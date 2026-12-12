@@ -32,6 +32,11 @@ export const REFS = {
     source: 'Sahih Muslim 783',
     url: 'https://qaf.ai/passages/284c3139-9552-564a-bc84-45d566e7ebca',
   },
+  lastTen: {
+    text: 'When the last ten nights began, the Prophet, peace be upon him, would give life to his night, wake his family, and devote himself fully.',
+    source: 'Narrated by Aisha. Sahih al-Bukhari 2024, also in Sahih Muslim',
+    url: 'https://qaf.ai/passages/c5a4863c-e158-5583-b1cd-4ecde7de6917',
+  },
   ease: {
     text: '“God wants ease for you, not hardship.”',
     source: 'Quran 2:185, Abdel Haleem translation',
@@ -51,6 +56,53 @@ export const HEALTH_SOURCES = [
   { name: 'British Heart Foundation: A heart-healthy Ramadan', url: 'https://www.bhf.org.uk/healthy-ramadan' },
   { name: 'Rains and others, 2015: protein-rich breakfasts, fullness and blood sugar', url: 'https://doi.org/10.1186/s12937-015-0002-7' },
 ];
+
+// ---- The three phases of the month ----
+export const PHASES = {
+  settle: { n: 1, name: 'Settle in', days: 'Days 1 to 10', line: 'Your body is learning a new clock. Win the basics: suhoor, water, sleep.' },
+  steady: { n: 2, name: 'Hold steady', days: 'Days 11 to 20', line: 'The routine is yours now. Keep it simple and keep it the same.' },
+  last: { n: 3, name: 'Last ten nights', days: 'Day 21 on', line: 'The plan now protects the night: lighter movement, a nap, and time to pray before suhoor.' },
+};
+
+export const COACH = { name: 'Coach Rizwani', credentials: 'ISSA-certified nutritionist and trainer' };
+
+// ---- Coach's notes: one for each day of Ramadan ----
+export const COACH_NOTES = [
+  // Settle in
+  'Day one. Your body is learning a new clock, so go easy on it. Win the basics today: suhoor, water, sleep.',
+  'A headache this week is usually caffeine or water, not weakness. Drink steadily tonight and it settles within a few days.',
+  'Hunger comes in waves. It rises, peaks and passes. Notice it, breathe, and carry on with your day.',
+  'By now you know your hardest hour. Plan around it: put the easy work there and keep meetings out of it.',
+  'Your body is an amanah, a trust. Looking after it this month is part of your worship, not a break from it.',
+  'Do not let iftar undo the fast. Dates, water, prayer, then one plate. You will stand better in Taraweeh.',
+  'One week in. Open the Week tab and look at what your good days had in common. Do more of that.',
+  'Sleep is the first thing Ramadan takes. Guard your lights-out time like an appointment you cannot move.',
+  'Small and steady beats big and brief. A short walk every day does more than one heroic workout.',
+  'The first ten days are nearly done and the routine is yours. Thank Allah for the strength, then keep going.',
+  // Hold steady
+  'This is the stretch where the excitement fades. Discipline is doing it anyway: same suhoor, same water, same bedtime.',
+  'If your energy dipped this week, do not push harder. Fix the input: more protein at suhoor, more water tonight.',
+  'Check your niyyah. Why are you fasting, working and training today? A clear intention makes the same effort lighter.',
+  'Protect one block of focused work before Dhuhr. Your mind is clearest in the morning. Spend it on what matters.',
+  'Halfway. You have already shown you can do this. The second half goes to whoever protects their sleep.',
+  'Strength is kept this month, not built. Keep the weight, cut the sets, and be satisfied with that.',
+  'Notice who you are at four in the afternoon. Sabr is easy when you are fed. This hour is where it is trained.',
+  'Plan the last ten nights now. Clear your evenings, cook ahead, and tell work what to expect from you.',
+  'Protein and vegetables at iftar are how you stand in prayer at night without feeling heavy.',
+  'Tomorrow the last ten nights begin. Sleep well tonight. From here the plan changes to protect your nights.',
+  // Last ten nights
+  'The last ten nights. Your plan now protects the night: lighter movement, a nap, and time before suhoor to pray.',
+  'You cannot give the night your best on no sleep. The nap after Dhuhr is not laziness this week. It is strategy.',
+  'Eat lighter at iftar tonight. A heavy stomach takes the night from you.',
+  'Maintenance only in the gym. Your energy has one job this week, and it is not a personal best.',
+  'Do your part, then leave the outcome to Allah. That is tawakkul: full effort, then full trust.',
+  'Tired is normal now. Tired is not the same as done. Water, a nap, a short walk, and go again.',
+  'Give tonight everything you have. You have been building toward nights like this all month.',
+  'Start thinking about what you keep. Pick two habits from this month that come with you after Eid.',
+  'Finish strong. The last days are where most people coast. Same suhoor, same water, same effort.',
+  'A full month. Open the Week tab and write down what worked. That is your plan for the other eleven months.',
+];
+export const coachNote = (day) => COACH_NOTES[Math.min(COACH_NOTES.length, Math.max(1, day)) - 1];
 
 // ---- Routine, activity and goal options ----
 export const ROUTINES = [

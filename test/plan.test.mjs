@@ -31,10 +31,11 @@ for (const loc of places) {
       for (const goals of [[], ['worship'], ['worship', 'sleep'], ['sleep', 'strength']]) {
         for (const lowEnergy of [false, true]) {
           const profile = { routine, activity, goals, taraweeh: 'masjid', workStart: routine === 'shift' ? 14 * 60 : routine === 'student' ? 510 : 540, workEnd: routine === 'shift' ? 22 * 60 : routine === 'student' ? 930 : 1020 };
-          const plan = buildPlan({ times: t, nextFajr: t2.fajr, profile, lowEnergy, ramadan: true });
+          for (const [phase, ramDay] of [['settle', 2], ['steady', 15], ['last', 25]]) {
+          const plan = buildPlan({ times: t, nextFajr: t2.fajr, profile, lowEnergy, ramadan: true, phase, ramDay });
           const ids = plan.blocks.map((b) => b.id);
           ok(new Set(ids).size === ids.length, `${loc.name} unique ids`);
-          ok(ids.includes('qiyam') === (goals.includes('worship') && !goals.includes('sleep')), `${loc.name}/${goals} night prayer only for worship without sleep`);
+          ok(ids.includes('qiyam') === (phase === 'last' || (goals.includes('worship') && !goals.includes('sleep'))), `${loc.name}/${goals} night prayer only for worship without sleep`);
           if (goals.includes('worship')) ok(ids.includes('quran-2'), `${loc.name}/${routine}/${activity}/${goals}/${lowEnergy} has two Quran blocks`);
           for (const need of ['suhoor', 'fajr', 'dhuhr', 'asr', 'iftar', 'maghrib', 'isha', 'taraweeh', 'move', 'quran-1', 'sleep']) ok(ids.includes(need), `${loc.name}/${routine}/${activity}/${goals} has ${need}`);
           ok(plan.stats.nightSleep >= 180, `${loc.name}/${routine}/${activity} night sleep ${plan.stats.nightSleep}`);
@@ -42,6 +43,8 @@ for (const loc of places) {
           ok(!(mv.start < t.maghrib + 25 && mv.end > t.maghrib), `${loc.name}/${routine} move not over iftar`);
           const nonWork = plan.blocks.filter((b) => b.kind !== 'work');
           for (let i = 1; i < nonWork.length; i++) ok(nonWork[i].start >= nonWork[i - 1].end - 0, `${loc.name}/${routine}/${activity}/${goals}/${lowEnergy}: ${nonWork[i - 1].id}(${f(nonWork[i - 1].start)}-${f(nonWork[i - 1].end)}) overlaps ${nonWork[i].id}(${f(nonWork[i].start)})`);
+          if (phase === 'last') ok(ids.includes('nap'), `${loc.name}/${routine}/${activity}/${goals} last ten has a nap`);
+          }
         }
       }
     }

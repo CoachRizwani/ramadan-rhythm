@@ -79,6 +79,18 @@ export function secondsNowIn(tz, now = new Date()) {
   return p.h * 3600 + p.min * 60 + p.s;
 }
 
+// The exact instant of a wall-clock time (minutes after midnight) on a calendar date in a zone.
+export function zonedInstant(ymd, minutes, tz) {
+  const wanted = Date.UTC(ymd.y, ymd.m - 1, ymd.d, 0, minutes);
+  let guess = wanted;
+  for (let i = 0; i < 2; i++) {
+    const p = zoneParts(new Date(guess), tz);
+    const shown = Date.UTC(p.y, p.m - 1, p.d, p.h, p.min);
+    guess += wanted - shown;
+  }
+  return new Date(guess);
+}
+
 // ---- calculation method defaults ----
 export function defaultMethod(tz = '') {
   const exact = {
