@@ -8,6 +8,7 @@ import {
 } from './prayer.js';
 import { buildPlan, position, ROUTINE_HOURS } from './plan.js';
 import { isLowEnergy, sampleLogs } from './insights.js';
+import { carryOver } from './carry.js';
 import { CITIES, findCities, guessCity } from './cities.js';
 import { esc, act, countdown, fromTimeInput } from './ui.js';
 import { renderToday } from './views/today.js';
@@ -116,6 +117,9 @@ function context() {
     target: { min: targetMin, sec: targetMin * 60 - nowSec },
     log: { ...store.emptyLog(), ...(S.logs[dayKey] || {}) },
     pos: position(plan.blocks, nowMin),
+    // What the day before hands on to this one.
+    carry: carryOver(S.logs[prefix + keyOf(addDays(planDate, -1))], plan.stats.water),
+    carryFrom: mode !== 'practice' && ramDay > 1 ? `day ${ramDay - 1}` : 'yesterday',
   };
 }
 

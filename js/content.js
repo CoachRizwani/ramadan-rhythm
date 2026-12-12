@@ -149,17 +149,41 @@ export function scorePlate(kind, tags = []) {
   const has = (id) => tags.includes(id);
   if (!tags.length) return null;
   if (kind === 'suhoor' && has('skipped')) {
-    return { score: -5, label: 'Missed suhoor', line: 'A long day on an empty tank. Be gentle with yourself and protect tonight’s sleep.', tips: [plate.advice.skipped] };
+    return { score: -5, label: 'Missed suhoor', line: 'A long day on an empty tank. Be gentle with yourself and protect tonight’s sleep.', tips: [plate.advice.skipped], keys: ['skipped'] };
   }
   const score = plate.tags.filter((t) => has(t.id)).reduce((sum, t) => sum + t.pts, 0);
   const verdict = plate.verdicts.find((v) => score >= v.min);
   const tips = [];
+  const keys = [];
   const order = kind === 'suhoor'
     ? [['sugary', has('sugary')], ['salty', has('salty')], ['no-protein', !has('protein')], ['no-fats', !has('fats')], ['no-slowcarb', !has('slowcarb')], ['no-water', !has('water')], ['fried', has('fried')]]
     : [['stuffed', has('stuffed')], ['no-protein', !has('protein')], ['no-dates', !has('dates')], ['no-produce', !has('produce')], ['no-room', !has('room') && !has('stuffed')], ['sweets', has('sweets')], ['fried', has('fried')]];
-  for (const [key, on] of order) if (on && tips.length < 2) tips.push(plate.advice[key]);
-  return { score, label: verdict.label, line: verdict.line, tips };
+  for (const [key, on] of order) if (on && tips.length < 2) { tips.push(plate.advice[key]); keys.push(key); }
+  return { score, label: verdict.label, line: verdict.line, tips, keys };
 }
+
+// The same advice, worded for the top of the following day.
+export const CARRY = {
+  suhoor: {
+    skipped: 'You slept through suhoor yesterday. Even a date, yogurt and water counts. Tonight, set it out before bed.',
+    'no-protein': 'Yesterday’s suhoor was short on protein. Add eggs, yogurt, lentils or leftover chicken today.',
+    'no-fats': 'Yesterday’s suhoor had no healthy fat. Add nuts, avocado or olive oil today so the meal lasts longer.',
+    'no-slowcarb': 'Yesterday’s suhoor had no slow carb. Add oats, wholegrain bread or brown rice today.',
+    'no-water': 'You skipped water at suhoor yesterday. Two glasses today, sipped.',
+    salty: 'Yesterday’s suhoor was salty. Keep the salt for after iftar today and see if the afternoon is less thirsty.',
+    sugary: 'Yesterday’s suhoor was sugary. Swap in fruit today and see if your energy holds longer.',
+    fried: 'Yesterday’s suhoor was fried. Go lighter today.',
+  },
+  iftar: {
+    stuffed: 'You ate until it hurt yesterday. Tonight: one plate, sit down with it, and wait ten minutes before seconds.',
+    'no-protein': 'Yesterday’s iftar was short on protein. Make it the centre of the plate tonight.',
+    'no-dates': 'Tonight, open with dates and water, then pause before the main meal.',
+    'no-produce': 'Yesterday’s plate had no vegetables. Start tonight’s meal with salad, soup or vegetables.',
+    'no-room': 'Tonight, leave a little room. Taraweeh is easier for it.',
+    sweets: 'Tonight, save the sweet for after Taraweeh.',
+    fried: 'Tonight, pick one fried thing you love and enjoy it. Just one.',
+  },
+};
 
 // ---- Energy check-in ----
 export const ENERGY_LEVELS = [

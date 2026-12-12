@@ -5,7 +5,7 @@ import { REFS, GLASS_NOTE, waterPacing } from '../content.js';
 import { renderWrap } from './wrap.js';
 
 export function renderToday(c) {
-  return hero(c) + modeBar(c) + upNext(c) + timeline(c) + water(c) + renderWrap(c) + closing();
+  return hero(c) + carried(c) + modeBar(c) + upNext(c) + timeline(c) + water(c) + renderWrap(c) + closing();
 }
 
 // ---- hero ----
@@ -125,6 +125,16 @@ function modeBar(c) {
   </section>`;
 }
 
+// ---- what the day before handed on ----
+function carried(c) {
+  if (!c.carry) return '';
+  return `
+  <section class="carry">
+    <span class="tag">From ${esc(c.carryFrom)}</span>
+    <p>${esc(c.carry.today)}</p>
+  </section>`;
+}
+
 // ---- what is happening now ----
 function upNext(c) {
   if (!c.isCurrent) return '';
@@ -168,7 +178,7 @@ function timeline(c) {
     <li class="${cls}">
       <div class="row-time">${t.h}<small>${t.ap}</small></div>
       <div class="row-body">
-        <h3>${isNow ? '<span class="tag tag-small">Now</span>' : ''}${esc(b.title)}${b.optional ? ' <em>optional</em>' : ''}</h3>
+        <h3>${isNow ? '<span class="tag tag-small">Now</span>' : ''}${c.carry && c.carry.block === b.id ? `<span class="tag tag-small tag-white">From ${esc(c.carryFrom)}</span>` : ''}${esc(b.title)}${b.optional ? ' <em>optional</em>' : ''}</h3>
         ${noteFor(b, c) ? `<p>${esc(noteFor(b, c))}</p>` : ''}
         ${b.ref ? `<button type="button" class="link" ${act('ref', b.id)} aria-expanded="${open}">${open ? 'Hide the reference' : 'Why this'}</button>` : ''}
         ${b.link ? `<button type="button" class="link" ${act('nav', b.link)}>Log energy</button>` : ''}
@@ -177,7 +187,7 @@ function timeline(c) {
       ${b.check ? `<button type="button" class="check" ${act('toggle', b.id)} aria-pressed="${done}" aria-label="${esc(b.title)}: ${done ? 'done' : 'not done'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></button>` : '<span class="check-gap"></span>'}
     </li>`;
   }).join('');
-  const lighter = c.plan.flags.lowEnergy ? '<p class="adapt">Your energy ran low, so this day is lighter: easier movement and an earlier night.</p>' : '';
+  const lighter = c.plan.flags.lowEnergy && !(c.carry && c.carry.key === 'energy') ? '<p class="adapt">Your energy ran low, so this day is lighter: easier movement and an earlier night.</p>' : '';
   const night = c.plan.flags.nightShift ? '<p class="adapt">Night shifts are not fully supported yet. This plan treats the hours after Fajr as your main sleep.</p>' : '';
   return `<section class="day"><h2 class="section-title">${esc(c.dayName)}'s rhythm</h2>${lighter}${night}<ol class="rows">${rows}</ol></section>`;
 }

@@ -98,6 +98,12 @@ a { color: inherit; }
 .link { font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; padding: 6px 0; }
 .link-small { font-size: 14px; padding: 0; }
 
+/* ---------- carried over from the day before ---------- */
+.carry { margin: 6px var(--pad) 8px; padding: 16px 18px 18px; background: var(--white); color: var(--black); }
+.carry p { margin-top: 10px; font-weight: 700; font-size: 19px; line-height: 1.3; }
+.tag-white { background: var(--white); color: var(--black); }
+.row.k-prayer .tag-white { background: var(--black); color: var(--white); }
+
 /* ---------- up next ---------- */
 .upnext { padding: 30px var(--pad) 30px; }
 .tag {

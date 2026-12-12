@@ -4,18 +4,11 @@
 import { esc, act, fmt } from '../ui.js';
 import { HABITS, scorePlate } from '../content.js';
 import { habitsDone, dayEnergy } from '../insights.js';
+import { carryOver } from '../carry.js';
 
 function hasAnything(log) {
   return Object.keys(log.done).length > 0 || log.water > 0 || log.energy.length > 0
     || !!log.suhoor || !!log.iftar || !!(log.reflect && (log.reflect.tags.length || log.reflect.note));
-}
-
-function tomorrowLine(c, energy, plates) {
-  if (energy !== null && energy <= 2) return 'Tomorrow runs lighter: easier movement and an earlier night.';
-  const tip = plates.map((p) => p && p.tips[0]).find(Boolean);
-  if (tip) return tip;
-  if (c.log.water < c.plan.stats.water - 2) return 'One thing for tomorrow: start your water at iftar and keep a glass in reach all evening.';
-  return 'Same again tomorrow. Keeping it up is the win.';
 }
 
 export function renderWrap(c) {
@@ -60,7 +53,7 @@ export function renderWrap(c) {
     ${kept.length ? `<p>Kept: ${esc(kept.map((h) => h.label).join(', '))}.</p>` : ''}
     ${suhoor || iftar ? `<p>${[suhoor && suhoor.label, iftar && iftar.label].filter(Boolean).map(esc).join(' and ')}.</p>` : ''}`
     : '<p>Nothing logged for this day, and that is allowed. Tomorrow is a new one.</p>'}
-    <p class="wrap-next">${esc(tomorrowLine(c, energy, [suhoor, iftar]))}</p>
+    <p class="wrap-next">${esc((carryOver(log, c.plan.stats.water) || { tomorrow: 'Tomorrow is a new one.' }).tomorrow)}</p>
     ${next}
     <p class="quiet">Remembered something? Change anything above and this day reopens.</p>
   </section>`;
